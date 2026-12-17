@@ -1,0 +1,72 @@
+BEGIN
+   EXECUTE IMMEDIATE 'DROP TABLE paciente';
+EXCEPTION
+   WHEN OTHERS THEN
+      IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+   EXECUTE IMMEDIATE 'DROP TABLE tutor';
+EXCEPTION
+   WHEN OTHERS THEN
+      IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+CREATE TABLE tutor (
+    rut VARCHAR2(12) NOT NULL,
+    nombre_completo VARCHAR2(100) NOT NULL,
+    telefono CHAR(9) NOT NULL,
+    CONSTRAINT pk_tutor PRIMARY KEY (rut)
+);
+
+CREATE TABLE paciente (
+    codigo_ficha VARCHAR2(10) NOT NULL,
+    nombre VARCHAR2(60) NOT NULL,
+    raza VARCHAR2(60) NOT NULL,
+    edad_meses NUMBER(4) NOT NULL,
+    peso_kg NUMBER(6,2) NOT NULL,
+    estado VARCHAR2(25) NOT NULL,
+    tipo_paciente VARCHAR2(15) NOT NULL,
+    rut_tutor VARCHAR2(12) NOT NULL,
+    tamano VARCHAR2(20),
+    nivel_actividad VARCHAR2(20),
+    tipo_pelaje VARCHAR2(20),
+    es_indoor NUMBER(1),
+    envergadura_cm NUMBER(4),
+    especie_tipo VARCHAR2(20),
+    CONSTRAINT pk_paciente PRIMARY KEY (codigo_ficha),
+    CONSTRAINT fk_paciente_tutor FOREIGN KEY (rut_tutor)
+        REFERENCES tutor(rut),
+    CONSTRAINT chk_paciente_indoor CHECK (es_indoor IN (0, 1) OR es_indoor IS NULL)
+);
+
+INSERT INTO tutor (rut, nombre_completo, telefono) VALUES ('18456321-7', 'Camila Rojas Soto', '987654321');
+INSERT INTO tutor (rut, nombre_completo, telefono) VALUES ('19234876-2', 'Matias Silva Perez', '976543210');
+
+INSERT INTO paciente (
+    codigo_ficha, nombre, raza, edad_meses, peso_kg, estado, tipo_paciente,
+    rut_tutor, tamano, nivel_actividad, tipo_pelaje, es_indoor, envergadura_cm, especie_tipo
+) VALUES (
+    'PAC-0101', 'Rocky', 'Golden Retriever', 36, 29.50, 'INGRESADO', 'PERRO',
+    '18456321-7', 'grande', 'alto', NULL, NULL, NULL, NULL
+);
+
+INSERT INTO paciente (
+    codigo_ficha, nombre, raza, edad_meses, peso_kg, estado, tipo_paciente,
+    rut_tutor, tamano, nivel_actividad, tipo_pelaje, es_indoor, envergadura_cm, especie_tipo
+) VALUES (
+    'PAC-0102', 'Mishi', 'Persa', 24, 4.30, 'EN_ATENCION', 'GATO',
+    '18456321-7', NULL, NULL, 'largo', 1, NULL, NULL
+);
+
+INSERT INTO paciente (
+    codigo_ficha, nombre, raza, edad_meses, peso_kg, estado, tipo_paciente,
+    rut_tutor, tamano, nivel_actividad, tipo_pelaje, es_indoor, envergadura_cm, especie_tipo
+) VALUES (
+    'PAC-0103', 'Kiko', 'Ninfa', 14, 0.12, 'LISTO_PARA_RETIRO', 'AVE',
+    '19234876-2', NULL, NULL, NULL, NULL, 35, 'psitacido'
+);
+
+COMMIT;
